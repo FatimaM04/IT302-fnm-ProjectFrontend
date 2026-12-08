@@ -1,45 +1,44 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import CodingResourcesDataService from '../services/codingresourcesDataService';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import axios from 'axios';
 
 export default function AddComment({ user }) {
   const [text, setText] = useState('');
   const { id, commentId } = useParams(); 
   const navigate = useNavigate();
+  const location = useLocation();
+  
+  const backendUrl = "https://it302-fnm-projectbackend.onrender.com"; 
+  const activeUser = user || { name: "Fatima Mian", user_id: "fnm" };
 
   useEffect(() => {
-    if (commentId) {
-      CodingResourcesDataService.getComments(id).then(res => {
-        const existingComment = res.data.find(c => c._id === commentId);
-        if (existingComment) {
-          setText(existingComment.text);
-        }
-      });
+    // If we clicked Edit, pre-fill the text box with the old comment
+    if (commentId && location.state && location.state.oldText) {
+      setText(location.state.oldText);
     }
-  }, [commentId, id]);
+  }, [commentId, location]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    
     if (commentId) {
-      // EDIT MODE (PUT)
-      CodingResourcesDataService.updateComment({
-        comment_id: commentId, user_id: user.user_id, text: text
+      // EDIT MODE
+      axios.put(`${backendUrl}/api/v1/fnm/codingresources/comment`, {
+        comment_id: commentId, user_id: activeUser.user_id, text: text
       }).then(() => {
         alert("Comment updated successfully!");
         navigate(`/fnm_codingresources/${id}`);
-      }).catch(e => alert("Error updating. Check backend console."));
+      }).catch(e => alert("Error updating."));
     } else {
-      // ADD MODE (POST)
-      CodingResourcesDataService.createComment({
-        resource_id: id, user: user, text: text
+      // ADD MODE
+      axios.post(`${backendUrl}/api/v1/fnm/codingresources/comment`, {
+        resource_id: id, user: activeUser, text: text
       }).then(() => {
         alert("Comment added successfully!");
         navigate(`/fnm_codingresources/${id}`);
-      }).catch(e => alert("Error adding. Check backend console."));
+      }).catch(e => alert("Error adding."));
     }
   };
-
-  if (!user) return <div className="container mt-4 text-danger"><h3>Please log in first!</h3></div>;
 
   return (
     <div className="container mt-4">
