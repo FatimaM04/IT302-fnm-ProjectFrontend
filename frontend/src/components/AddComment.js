@@ -1,3 +1,11 @@
+/*
+Name: Fatima Mian
+Date: 12/7/26
+Course: IT-302
+Assignment: Phase 5
+Email: fnm@njit.edu
+*/
+
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
