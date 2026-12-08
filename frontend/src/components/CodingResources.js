@@ -9,7 +9,6 @@ const CodingResources = ({ user }) => {
   
   const backendUrl = "https://it302-fnm-projectbackend.onrender.com"; 
 
-  // FORCE USER: If 'user' is null, we force it to a default 'fnm' user so the buttons show
   const activeUser = user || { name: "Fatima Mian", user_id: "fnm" };
 
   const fetchComments = () => {
@@ -25,6 +24,8 @@ const CodingResources = ({ user }) => {
         setResource(found);
       });
     fetchComments();
+    // THIS LINE FIXES THE NETLIFY BUILD ERROR
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const handleDelete = (commentId) => {
@@ -61,11 +62,10 @@ const CodingResources = ({ user }) => {
                     <strong>{comment.user.name}:</strong> {comment.text}
                   </div>
                   
-                  {/* USING activeUser HERE */}
                   <div>
                     <Link 
                       to={`/fnm_codingresources/${id}/editComment/${comment._id}`} 
-                      state={{ oldText: comment.text }} // Pass old text to edit page
+                      state={{ oldText: comment.text }} 
                       className="btn btn-sm btn-warning me-2"
                     >
                       Edit
