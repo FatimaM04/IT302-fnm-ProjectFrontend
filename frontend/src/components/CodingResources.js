@@ -1,39 +1,47 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import CodingResourcesDataService from '../services/codingresourcesDataService';
+import axios from 'axios'; // Using raw axios instead of the data service
 
 const CodingResources = ({ user }) => {
   const [resource, setResource] = useState(null);
   const [comments, setComments] = useState([]);
   const { id } = useParams();
+  
+  // Hardcoding the URL to bypass any .env issues
+  const backendUrl = "https://it302-fnm-projectbackend.onrender.com"; 
 
-  // Wrapped in useCallback to fix the Netlify build error
-  const fetchComments = useCallback(() => {
-    CodingResourcesDataService.getComments(id)
+  const fetchComments = () => {
+    axios.get(`${backendUrl}/api/v1/fnm/codingresources/comment/${id}`)
       .then(response => setComments(response.data))
       .catch(e => console.log(e));
-  }, [id]);
+  };
 
   useEffect(() => {
-    CodingResourcesDataService.getAll(0, null).then(res => {
-      const found = res.data.resources.find(r => r._id === id);
-      setResource(found);
-    });
+    axios.get(`${backendUrl}/api/v1/fnm/codingresources`)
+      .then(res => {
+        const found = res.data.resources.find(r => r._id === id);
+        setResource(found);
+      });
     fetchComments();
-  }, [id, fetchComments]); // Added fetchComments to dependency array
+  }, [id]);
 
   const handleDelete = (commentId) => {
+    // 1. Alert to prove the button was clicked
+    alert("Delete button clicked for ID: " + commentId); 
+
     if (window.confirm("Are you sure you want to delete this comment?")) {
-      CodingResourcesDataService.deleteComment({ comment_id: commentId, user_id: user.user_id })
-        .then((response) => {
-          console.log("Delete response:", response.data);
-          alert("Comment deleted!");
-          fetchComments(); 
-        })
-        .catch(e => {
-          console.log(e);
-          alert("Error deleting comment. Check console.");
-        });
+      axios.delete(`${backendUrl}/api/v1/fnm/codingresources/comment`, {
+        data: { comment_id: commentId, user_id: "fnm" }
+      })
+      .then((response) => {
+        // 2. Alert to show the backend response
+        alert("Backend Response: " + JSON.stringify(response.data));
+        fetchComments(); 
+      })
+      .catch(e => {
+        // 3. Alert to show if the backend fails
+        alert("ERROR: " + (e.response ? JSON.stringify(e.response.data) : e.message));
+      });
     }
   };
 
@@ -56,6 +64,7 @@ const CodingResources = ({ user }) => {
                     <strong>{comment.user.name}:</strong> {comment.text}
                   </div>
                   
+                  {/* Forcing the buttons to show as long as a user is logged in */}
                   {user && (
                     <div>
                       <Link to={`/fnm_codingresources/${id}/editComment/${comment._id}`} className="btn btn-sm btn-warning me-2">Edit</Link>
