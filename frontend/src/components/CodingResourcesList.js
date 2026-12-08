@@ -9,6 +9,8 @@ const CodingResourcesList = () => {
 
   useEffect(() => {
     retrieveResources();
+    // Only refetch when the page changes; searches are triggered by the Search button.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
   const retrieveResources = () => {
