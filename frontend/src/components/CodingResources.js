@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import CodingResourcesDataService from '../services/codingresourcesDataService';
 
@@ -7,11 +7,12 @@ const CodingResources = ({ user }) => {
   const [comments, setComments] = useState([]);
   const { id } = useParams();
 
-  const fetchComments = () => {
+  // Wrapped in useCallback to fix the Netlify build error
+  const fetchComments = useCallback(() => {
     CodingResourcesDataService.getComments(id)
       .then(response => setComments(response.data))
       .catch(e => console.log(e));
-  };
+  }, [id]);
 
   useEffect(() => {
     CodingResourcesDataService.getAll(0, null).then(res => {
@@ -19,19 +20,15 @@ const CodingResources = ({ user }) => {
       setResource(found);
     });
     fetchComments();
-  }, [id]);
+  }, [id, fetchComments]); // Added fetchComments to dependency array
 
   const handleDelete = (commentId) => {
-    // Force a prompt so you know it's working
-    const confirmDelete = window.confirm("Are you sure you want to delete this comment?");
-    if (confirmDelete) {
-      console.log("Attempting to delete:", commentId, "for user:", user.user_id);
-      
+    if (window.confirm("Are you sure you want to delete this comment?")) {
       CodingResourcesDataService.deleteComment({ comment_id: commentId, user_id: user.user_id })
         .then((response) => {
           console.log("Delete response:", response.data);
           alert("Comment deleted!");
-          fetchComments(); // Re-fetch to update UI without reloading the whole page
+          fetchComments(); 
         })
         .catch(e => {
           console.log(e);
@@ -59,15 +56,11 @@ const CodingResources = ({ user }) => {
                     <strong>{comment.user.name}:</strong> {comment.text}
                   </div>
                   
-                  {/* Forced check: Just check if user is logged in, bypass the ID match for now to see if buttons show */}
                   {user && (
                     <div>
                       <Link to={`/fnm_codingresources/${id}/editComment/${comment._id}`} className="btn btn-sm btn-warning me-2">Edit</Link>
                       <button 
-                        onClick={() => {
-                          console.log("Delete button clicked!");
-                          handleDelete(comment._id);
-                        }} 
+                        onClick={() => handleDelete(comment._id)} 
                         className="btn btn-sm btn-danger"
                       >
                         Delete
