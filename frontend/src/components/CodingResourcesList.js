@@ -60,7 +60,8 @@ const CodingResourcesList = () => {
                   {/* Safely check if topics exists before rendering */}
                   {resource.topics ? resource.topics.join(", ") : "No topics listed"}
                 </p>
-                <Link to={`/codingresources/${resource._id}`} className="btn btn-primary">
+                {/* THIS IS THE FIXED LINE BELOW */}
+                <Link to={`/fnm_codingresources/${resource._id}`} className="btn btn-primary">
                   View Details
                 </Link>
               </div>
