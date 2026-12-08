@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = "build"
+
+# Single-page app: let React Router handle client-side routes like /codingresources/:id
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
